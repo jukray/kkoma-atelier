@@ -1,6 +1,6 @@
 import type { DrawTemplate, TemplateShape } from '../../types';
 import { CATEGORY_THEMES } from './themes';
-import { makeKit } from './helpers';
+import { applyLayers, circleD, ellipseD, makeKit } from './helpers';
 
 const themes = CATEGORY_THEMES.animals;
 
@@ -101,13 +101,19 @@ function bear(): DrawTemplate {
     bg: 'from-butter-pale to-coral-pale',
     accent: '#E8AD6B',
     themes,
-    steps: [
+    layers: [
+      { id: 'body', name: '몸', z: 0 },
+      { id: 'ears', name: '귀', z: 10 },
+      { id: 'head', name: '머리', z: 20 },
+      { id: 'face', name: '얼굴', z: 30 }
+    ],
+    steps: applyLayers([
       {
         title: '동그란 귀를 그려요',
         hint: '양쪽에 동그란 귀를 먼저 붙여요.',
         shapes: [
-          k.c('bear_earL', 345, 230, 78, 'main'),
-          k.c('bear_earR', 655, 230, 78, 'main'),
+          { ...k.c('bear_earL', 345, 230, 78, 'main'), holes: [circleD(345, 232, 44)] },
+          { ...k.c('bear_earR', 655, 230, 78, 'main'), holes: [circleD(655, 232, 44)] },
           k.c('bear_inL', 345, 232, 44, 'warm', 10),
           k.c('bear_inR', 655, 232, 44, 'warm', 10)
         ]
@@ -143,7 +149,7 @@ function bear(): DrawTemplate {
           k.e('bear_footR', 568, 880, 58, 34, 'main')
         ]
       }
-    ]
+    ], ['ears', 'head', 'face', 'body'])
   };
 }
 
@@ -160,13 +166,19 @@ function bunny(): DrawTemplate {
     bg: 'from-berry-pale to-mint-pale',
     accent: '#F27FA5',
     themes,
-    steps: [
+    layers: [
+      { id: 'body', name: '몸', z: 0 },
+      { id: 'ears', name: '귀', z: 10 },
+      { id: 'head', name: '머리', z: 20 },
+      { id: 'face', name: '얼굴', z: 30 }
+    ],
+    steps: applyLayers([
       {
         title: '길쭉한 귀를 그려요',
         hint: '길쭉한 귀 두 개를 그려요.',
         shapes: [
-          k.e('bunny_earL', 415, 190, 62, 152, 'main'),
-          k.e('bunny_earR', 585, 190, 62, 152, 'main'),
+          { ...k.e('bunny_earL', 415, 190, 62, 152, 'main'), holes: [ellipseD(415, 196, 30, 104)] },
+          { ...k.e('bunny_earR', 585, 190, 62, 152, 'main'), holes: [ellipseD(585, 196, 30, 104)] },
           k.e('bunny_inL', 415, 196, 30, 104, 'warm', 0, 10),
           k.e('bunny_inR', 585, 196, 30, 104, 'warm', 0, 10)
         ]
@@ -209,7 +221,7 @@ function bunny(): DrawTemplate {
           k.e('bunny_footR', 570, 880, 52, 30, 'main')
         ]
       }
-    ]
+    ], ['ears', 'head', 'face', 'face', 'body'])
   };
 }
 

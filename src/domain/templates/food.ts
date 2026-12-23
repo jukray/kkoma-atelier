@@ -1,6 +1,6 @@
 import type { DrawTemplate } from '../../types';
 import { CATEGORY_THEMES } from './themes';
-import { makeKit } from './helpers';
+import { applyLayers, makeKit } from './helpers';
 
 const themes = CATEGORY_THEMES.food;
 
@@ -17,7 +17,12 @@ function strawberry(): DrawTemplate {
     bg: 'from-berry-pale to-coral-pale',
     accent: '#F27FA5',
     themes,
-    steps: [
+    layers: [
+      { id: 'body', name: '몸통', z: 0 },
+      { id: 'leaves', name: '잎', z: 10 },
+      { id: 'detail', name: '디테일', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '딸기 몸통을 그려요',
         hint: '하트처럼 둥근 몸통을 그려요.',
@@ -54,7 +59,7 @@ function strawberry(): DrawTemplate {
           k.L('berry_mouth', 'M 470 706 Q 500 744 530 706', 13)
         ]
       }
-    ]
+    ], ['body', 'leaves', 'detail', 'detail'])
   };
 }
 
@@ -71,7 +76,13 @@ function icecream(): DrawTemplate {
     bg: 'from-mint-pale to-berry-pale',
     accent: '#7FD8C0',
     themes,
-    steps: [
+    layers: [
+      { id: 'cone', name: '콘', z: 0 },
+      { id: 'scoop', name: '스쿱', z: 10 },
+      { id: 'cherry', name: '체리', z: 15 },
+      { id: 'detail', name: '디테일', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '콘을 그려요',
         hint: '뾰족한 콘 모양을 그려요.',
@@ -112,7 +123,7 @@ function icecream(): DrawTemplate {
           k.c('ice_spr9', 570, 512, 11, 'extra2', 7)
         ]
       }
-    ]
+    ], ['cone', 'scoop', 'cherry', 'detail'], { ice_coneLine1: 'cone', ice_coneLine2: 'cone', ice_coneLine3: 'cone' })
   };
 }
 
@@ -129,7 +140,13 @@ function cupcake(): DrawTemplate {
     bg: 'from-butter-pale to-lilac-pale',
     accent: '#FFD166',
     themes,
-    steps: [
+    layers: [
+      { id: 'wrapper', name: '컵', z: 0 },
+      { id: 'frosting', name: '크림', z: 10 },
+      { id: 'cherry', name: '체리', z: 15 },
+      { id: 'detail', name: '디테일', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '컵을 그려요',
         hint: '아래가 좁아지는 컵 모양을 그려요.',
@@ -168,7 +185,7 @@ function cupcake(): DrawTemplate {
           k.L('cup_stripe4', 'M 590 596 L 575 852', 10)
         ]
       }
-    ]
+    ], ['wrapper', 'frosting', 'cherry', 'detail'], { cup_stripe1: 'wrapper', cup_stripe2: 'wrapper', cup_stripe3: 'wrapper', cup_stripe4: 'wrapper' })
   };
 }
 

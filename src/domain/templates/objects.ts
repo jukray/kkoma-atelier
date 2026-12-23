@@ -1,6 +1,6 @@
 import type { DrawTemplate } from '../../types';
 import { CATEGORY_THEMES } from './themes';
-import { makeKit } from './helpers';
+import { applyLayers, makeKit } from './helpers';
 
 const themes = CATEGORY_THEMES.objects;
 
@@ -17,7 +17,12 @@ function house(): DrawTemplate {
     bg: 'from-butter-pale to-mint-pale',
     accent: '#FF8B73',
     themes,
-    steps: [
+    layers: [
+      { id: 'back', name: '뒤', z: 0 },
+      { id: 'roof', name: '지붕', z: 10 },
+      { id: 'front', name: '앞', z: 15 }
+    ],
+    steps: applyLayers([
       {
         title: '집 벽을 그려요',
         hint: '넓은 둥근 네모를 그려요.',
@@ -54,7 +59,7 @@ function house(): DrawTemplate {
           k.c('house_smoke3', 700, 104, 19, 'light')
         ]
       }
-    ]
+    ], ['back', 'roof', 'back', 'front'], { house_door: 'front' })
   };
 }
 
@@ -73,7 +78,13 @@ function umbrella(): DrawTemplate {
     bg: 'from-sky-pale to-berry-pale',
     accent: '#72C2F2',
     themes,
-    steps: [
+    layers: [
+      { id: 'canopy', name: '우산 천', z: 0 },
+      { id: 'stick', name: '손잡이', z: 10 },
+      { id: 'ribs', name: '살', z: 15 },
+      { id: 'drops', name: '빗방울', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '우산 천을 그려요',
         hint: '위는 둥글고 아래는 물결치는 우산 천을 그려요.',
@@ -111,7 +122,7 @@ function umbrella(): DrawTemplate {
           k.R('umb_drop5', drop(842, 598, 0.66), 'extra1', 8)
         ]
       }
-    ]
+    ], ['canopy', 'stick', 'ribs', 'drops'])
   };
 }
 
@@ -128,7 +139,13 @@ function gift(): DrawTemplate {
     bg: 'from-coral-pale to-mint-pale',
     accent: '#FF8B73',
     themes,
-    steps: [
+    layers: [
+      { id: 'box', name: '상자', z: 0 },
+      { id: 'lid', name: '뚜껑', z: 10 },
+      { id: 'ribbon', name: '리본', z: 15 },
+      { id: 'detail', name: '디테일', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '상자 몸통을 그려요',
         hint: '큼직한 둥근 네모를 그려요.',
@@ -162,7 +179,7 @@ function gift(): DrawTemplate {
           k.c('gift_dot7', 718, 458, 16, 'extra2', 8)
         ]
       }
-    ]
+    ], ['box', 'lid', 'ribbon', 'detail'])
   };
 }
 

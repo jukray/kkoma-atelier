@@ -1,6 +1,6 @@
 import type { DrawTemplate } from '../../types';
 import { CATEGORY_THEMES } from './themes';
-import { makeKit } from './helpers';
+import { applyLayers, makeKit } from './helpers';
 
 const themes = CATEGORY_THEMES.vehicles;
 
@@ -17,7 +17,14 @@ function car(): DrawTemplate {
     bg: 'from-sky-pale to-butter-pale',
     accent: '#72C2F2',
     themes,
-    steps: [
+    layers: [
+      { id: 'body', name: '몸통', z: 0 },
+      { id: 'cabin', name: '지붕', z: 10 },
+      { id: 'window', name: '창문', z: 15 },
+      { id: 'wheel', name: '바퀴', z: 20 },
+      { id: 'detail', name: '디테일', z: 30 }
+    ],
+    steps: applyLayers([
       {
         title: '자동차 몸통을 그려요',
         hint: '길쭉한 둥근 네모를 그려요.',
@@ -48,7 +55,7 @@ function car(): DrawTemplate {
           k.L('car_door', 'M 505 486 L 505 598', 11)
         ]
       }
-    ]
+    ], ['body', 'cabin', 'window', 'wheel'], { car_light: 'detail', car_door: 'detail' })
   };
 }
 
@@ -65,7 +72,13 @@ function sailboat(): DrawTemplate {
     bg: 'from-sky-pale to-mint-pale',
     accent: '#3E9DD6',
     themes,
-    steps: [
+    layers: [
+      { id: 'sail', name: '돛', z: 0 },
+      { id: 'mast', name: '돛대', z: 10 },
+      { id: 'hull', name: '배', z: 20 },
+      { id: 'detail', name: '디테일', z: 30 }
+    ],
+    steps: applyLayers([
       {
         title: '두 개의 돛을 그려요',
         hint: '커다란 돛과 작은 돛을 그려요.',
@@ -101,7 +114,7 @@ function sailboat(): DrawTemplate {
           k.L('boat_wave2', 'M 180 878 Q 260 840 340 878 T 500 878 T 660 878 T 820 878', 13)
         ]
       }
-    ]
+    ], ['sail', 'mast', 'hull', 'detail'])
   };
 }
 
@@ -118,7 +131,15 @@ function train(): DrawTemplate {
     bg: 'from-butter-pale to-coral-pale',
     accent: '#FFD166',
     themes,
-    steps: [
+    layers: [
+      { id: 'cabin', name: '기관실', z: 0 },
+      { id: 'body', name: '몸통', z: 10 },
+      { id: 'top', name: '굴뚝·연기', z: 15 },
+      { id: 'window', name: '창문', z: 20 },
+      { id: 'wheel', name: '바퀴', z: 25 },
+      { id: 'detail', name: '디테일', z: 30 }
+    ],
+    steps: applyLayers([
       {
         title: '기관실을 그려요',
         hint: '뒤쪽의 높은 기관실을 그려요.',
@@ -162,7 +183,7 @@ function train(): DrawTemplate {
           k.c('train_headlight', 642, 500, 28, 'extra2', 10)
         ]
       }
-    ]
+    ], ['cabin', 'body', 'top', 'window', 'wheel'], { train_cow: 'detail', train_headlight: 'detail' })
   };
 }
 

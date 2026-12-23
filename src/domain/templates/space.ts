@@ -1,6 +1,6 @@
 import type { DrawTemplate } from '../../types';
 import { CATEGORY_THEMES } from './themes';
-import { makeKit, starD } from './helpers';
+import { applyLayers, makeKit, starD } from './helpers';
 
 const themes = CATEGORY_THEMES.space;
 
@@ -17,7 +17,13 @@ function rocket(): DrawTemplate {
     bg: 'from-lilac-pale to-sky-pale',
     accent: '#B9A4F2',
     themes,
-    steps: [
+    layers: [
+      { id: 'back', name: '뒤', z: 0 },
+      { id: 'body', name: '몸통', z: 10 },
+      { id: 'window', name: '창문', z: 15 },
+      { id: 'detail', name: '디테일', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '로켓 몸통을 그려요',
         hint: '위는 뾰족하고 아래는 둥근 몸통을 그려요.',
@@ -52,7 +58,7 @@ function rocket(): DrawTemplate {
           k.R('rocket_star4', starD(230, 512, 22), 'extra2', 10)
         ]
       }
-    ]
+    ], ['body', 'window', 'back', 'detail'])
   };
 }
 
@@ -69,7 +75,13 @@ function planet(): DrawTemplate {
     bg: 'from-lilac-pale to-berry-pale',
     accent: '#8F75D9',
     themes,
-    steps: [
+    layers: [
+      { id: 'ring', name: '고리', z: 0 },
+      { id: 'body', name: '행성', z: 10 },
+      { id: 'detail', name: '무늬·표정', z: 20 },
+      { id: 'front', name: '앞 고리', z: 30 }
+    ],
+    steps: applyLayers([
       {
         title: '행성의 고리를 그려요',
         hint: '길쭉한 타원 고리를 살짝 기울여요.',
@@ -106,7 +118,7 @@ function planet(): DrawTemplate {
           k.R('planet_star4', starD(226, 738, 21), 'extra2', 10)
         ]
       }
-    ]
+    ], ['ring', 'body', 'detail', 'detail'], { planet_ringFront: 'front' })
   };
 }
 
@@ -123,7 +135,13 @@ function ufo(): DrawTemplate {
     bg: 'from-mint-pale to-lilac-pale',
     accent: '#7FD8C0',
     themes,
-    steps: [
+    layers: [
+      { id: 'dome', name: '돔', z: 0 },
+      { id: 'saucer', name: '몸체', z: 10 },
+      { id: 'alien', name: '우주인', z: 15 },
+      { id: 'detail', name: '디테일', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '유리 돔을 그려요',
         hint: '위쪽에 반달 모양 유리 돔을 그려요.',
@@ -164,7 +182,7 @@ function ufo(): DrawTemplate {
           k.R('ufo_star4', starD(150, 770, 25), 'extra2', 10)
         ]
       }
-    ]
+    ], ['dome', 'saucer', 'alien', 'detail'])
   };
 }
 

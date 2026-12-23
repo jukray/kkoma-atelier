@@ -1,6 +1,6 @@
 import type { DrawTemplate } from '../../types';
 import { CATEGORY_THEMES } from './themes';
-import { makeKit } from './helpers';
+import { applyLayers, makeKit } from './helpers';
 
 const themes = CATEGORY_THEMES.plants;
 
@@ -24,7 +24,13 @@ function sunflower(): DrawTemplate {
     bg: 'from-butter-pale to-mint-pale',
     accent: '#FFD166',
     themes,
-    steps: [
+    layers: [
+      { id: 'stem', name: '줄기', z: 0 },
+      { id: 'leaves', name: '잎', z: 5 },
+      { id: 'petals', name: '꽃잎', z: 10 },
+      { id: 'center', name: '가운데', z: 15 }
+    ],
+    steps: applyLayers([
       {
         title: '줄기를 그려요',
         hint: '살짝 굽은 줄기를 길게 그려요.',
@@ -59,7 +65,7 @@ function sunflower(): DrawTemplate {
           k.c('sun_seed7', 500, 438, 12, 'deep', 7)
         ]
       }
-    ]
+    ], ['stem', 'leaves', 'petals', 'center'])
   };
 }
 
@@ -76,7 +82,13 @@ function cactus(): DrawTemplate {
     bg: 'from-mint-pale to-butter-pale',
     accent: '#7FD8C0',
     themes,
-    steps: [
+    layers: [
+      { id: 'pot', name: '화분', z: 0 },
+      { id: 'body', name: '선인장', z: 10 },
+      { id: 'flower', name: '꽃', z: 15 },
+      { id: 'detail', name: '디테일', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '화분을 그려요',
         hint: '넓은 화분과 화분 입구를 그려요.',
@@ -125,7 +137,7 @@ function cactus(): DrawTemplate {
           k.L('cactus_spine5', 'M 500 270 L 500 288', 9)
         ]
       }
-    ]
+    ], ['pot', 'body', 'flower', 'detail'])
   };
 }
 
@@ -142,7 +154,13 @@ function tree(): DrawTemplate {
     bg: 'from-mint-pale to-sky-pale',
     accent: '#77C66E',
     themes,
-    steps: [
+    layers: [
+      { id: 'trunk', name: '기둥', z: 0 },
+      { id: 'crown', name: '잎', z: 10 },
+      { id: 'fruit', name: '열매', z: 15 },
+      { id: 'detail', name: '디테일', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '나무 기둥을 그려요',
         hint: '아래가 넓은 기둥을 그려요.',
@@ -177,7 +195,7 @@ function tree(): DrawTemplate {
           k.L('tree_line4', 'M 520 790 Q 535 830 548 870', 11)
         ]
       }
-    ]
+    ], ['trunk', 'crown', 'crown', 'fruit'], { tree_line1: 'detail', tree_line2: 'detail', tree_line3: 'detail', tree_line4: 'detail' })
   };
 }
 

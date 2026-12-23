@@ -1,6 +1,6 @@
 import type { DrawTemplate } from '../../types';
 import { CATEGORY_THEMES } from './themes';
-import { makeKit } from './helpers';
+import { applyLayers, makeKit } from './helpers';
 
 const themes = CATEGORY_THEMES.sea;
 
@@ -17,7 +17,13 @@ function fish(): DrawTemplate {
     bg: 'from-sky-pale to-mint-pale',
     accent: '#66C7E6',
     themes,
-    steps: [
+    layers: [
+      { id: 'back', name: '뒤', z: 0 },
+      { id: 'body', name: '몸통', z: 10 },
+      { id: 'side', name: '옆지느러미', z: 15 },
+      { id: 'face', name: '얼굴·무늬', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '동그란 몸통을 그려요',
         hint: '옆으로 긴 타원을 그려요.',
@@ -53,7 +59,7 @@ function fish(): DrawTemplate {
           k.c('fish_bubble3', 196, 172, 15, 'light')
         ]
       }
-    ]
+    ], ['body', 'back', 'back', 'face'], { fish_finSide: 'side' })
   };
 }
 
@@ -70,7 +76,12 @@ function octopus(): DrawTemplate {
     bg: 'from-berry-pale to-sky-pale',
     accent: '#F27FA5',
     themes,
-    steps: [
+    layers: [
+      { id: 'legs', name: '다리', z: 0 },
+      { id: 'head', name: '머리', z: 10 },
+      { id: 'detail', name: '표정·디테일', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '물결치는 다리를 그려요',
         hint: '길쭉한 다리 네 개를 부채처럼 펼쳐요.',
@@ -117,7 +128,7 @@ function octopus(): DrawTemplate {
           k.c('oct_bubble4', 860, 240, 14, 'light')
         ]
       }
-    ]
+    ], ['legs', 'head', 'detail', 'detail'])
   };
 }
 
@@ -134,7 +145,13 @@ function crab(): DrawTemplate {
     bg: 'from-coral-pale to-sky-pale',
     accent: '#FF8B73',
     themes,
-    steps: [
+    layers: [
+      { id: 'body', name: '몸통', z: 0 },
+      { id: 'claws', name: '집게발', z: 10 },
+      { id: 'legs', name: '다리·눈자루', z: 15 },
+      { id: 'face', name: '얼굴', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '동그란 몸통을 그려요',
         hint: '옆으로 넓은 타원을 그려요.',
@@ -181,7 +198,7 @@ function crab(): DrawTemplate {
           k.c('crab_bubble4', 878, 270, 13, 'light')
         ]
       }
-    ]
+    ], ['body', 'claws', 'legs', 'face'], { crab_eyeL: 'face', crab_eyeR: 'face', crab_pupilL: 'face', crab_pupilR: 'face' })
   };
 }
 

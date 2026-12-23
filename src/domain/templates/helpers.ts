@@ -1,4 +1,4 @@
-import type { TemplateShape, ThemeKey } from '../../types';
+import type { TemplateShape, TemplateStep, ThemeKey } from '../../types';
 
 // SVG path helpers (1000 × 1000 좌표계, 시계 방향 = 채우기 규칙이 안정적)
 const n = (v: number) => +v.toFixed(1);
@@ -71,6 +71,21 @@ export function makeKit() {
     }
   };
   return kit;
+}
+
+/**
+ * 단계별 기본 레이어와 도형별 예외 레이어를 한 번에 적용한다.
+ * 레이어는 '그리기 순서'만 정하고, 색칠 영역(region)과는 무관하다.
+ */
+export function applyLayers(
+  steps: TemplateStep[],
+  layerByStep: string[],
+  overrides: Record<string, string> = {}
+): TemplateStep[] {
+  return steps.map((step, i) => ({
+    ...step,
+    shapes: step.shapes.map((shape) => ({ ...shape, layer: overrides[shape.id] ?? layerByStep[i] }))
+  }));
 }
 
 /** SVG 아이콘/장식용 별 path (단순 5각 별) */

@@ -1,6 +1,6 @@
 import type { DrawTemplate } from '../../types';
 import { CATEGORY_THEMES } from './themes';
-import { makeKit } from './helpers';
+import { applyLayers, makeKit } from './helpers';
 
 const themes = CATEGORY_THEMES.dinosaurs;
 
@@ -17,7 +17,14 @@ function bronto(): DrawTemplate {
     bg: 'from-mint-pale to-butter-pale',
     accent: '#8BD17C',
     themes,
-    steps: [
+    layers: [
+      { id: 'back', name: '뒤', z: 0 },
+      { id: 'body', name: '몸통', z: 10 },
+      { id: 'neck', name: '목', z: 15 },
+      { id: 'head', name: '머리', z: 20 },
+      { id: 'detail', name: '디테일', z: 30 }
+    ],
+    steps: applyLayers([
       {
         title: '몸통을 그려요',
         hint: '큰 타원 모양 몸통을 그려요.',
@@ -54,7 +61,7 @@ function bronto(): DrawTemplate {
           k.L('bronto_smile', 'M 735 318 Q 770 338 806 316', 12)
         ]
       }
-    ]
+    ], ['body', 'neck', 'body', 'detail'], { bronto_tail: 'back', bronto_head: 'head' })
   };
 }
 
@@ -71,7 +78,13 @@ function trex(): DrawTemplate {
     bg: 'from-coral-pale to-butter-pale',
     accent: '#FFB25C',
     themes,
-    steps: [
+    layers: [
+      { id: 'back', name: '뒤', z: 0 },
+      { id: 'body', name: '몸통', z: 10 },
+      { id: 'head', name: '머리', z: 15 },
+      { id: 'detail', name: '디테일', z: 20 }
+    ],
+    steps: applyLayers([
       {
         title: '몸통을 그려요',
         hint: '큼직한 타원 몸통을 그려요.',
@@ -108,7 +121,7 @@ function trex(): DrawTemplate {
           k.L('trex_arm', 'M 338 522 Q 282 532 290 568', 26)
         ]
       }
-    ]
+    ], ['body', 'head', 'body', 'detail'], { trex_tail: 'back' })
   };
 }
 
@@ -125,7 +138,14 @@ function triceratops(): DrawTemplate {
     bg: 'from-mint-pale to-berry-pale',
     accent: '#5DBB72',
     themes,
-    steps: [
+    layers: [
+      { id: 'back', name: '뒤', z: 0 },
+      { id: 'body', name: '몸통', z: 10 },
+      { id: 'frill', name: '프릴', z: 15 },
+      { id: 'head', name: '머리', z: 20 },
+      { id: 'detail', name: '디테일', z: 30 }
+    ],
+    steps: applyLayers([
       {
         title: '몸통과 꼬리, 다리를 그려요',
         hint: '동그란 몸통과 꼬리, 다리를 그려요.',
@@ -171,7 +191,7 @@ function triceratops(): DrawTemplate {
           k.L('trike_smile', 'M 200 618 Q 250 648 302 626', 13)
         ]
       }
-    ]
+    ], ['body', 'frill', 'head', 'detail'], { trike_tail: 'back' })
   };
 }
 
