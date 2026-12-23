@@ -96,10 +96,10 @@ function bear(): DrawTemplate {
         title: '동그란 귀를 그려요',
         hint: '양쪽에 동그란 귀를 붙여요.',
         shapes: [
-          k.c('bear_earL', 345, 250, 78, 'main'),
-          k.c('bear_earR', 655, 250, 78, 'main'),
-          k.c('bear_inL', 345, 252, 44, 'warm', 10),
-          k.c('bear_inR', 655, 252, 44, 'warm', 10)
+          k.c('bear_earL', 345, 110, 78, 'main'),
+          k.c('bear_earR', 655, 110, 78, 'main'),
+          k.c('bear_inL', 345, 112, 44, 'warm', 10),
+          k.c('bear_inR', 655, 112, 44, 'warm', 10)
         ]
       },
       {
@@ -150,10 +150,10 @@ function bunny(): DrawTemplate {
         title: '길쭉한 귀를 그려요',
         hint: '길쭉한 귀 두 개를 그려요.',
         shapes: [
-          k.e('bunny_earL', 415, 232, 62, 152, 'main'),
-          k.e('bunny_earR', 585, 232, 62, 152, 'main'),
-          k.e('bunny_inL', 415, 238, 30, 104, 'warm', 0, 10),
-          k.e('bunny_inR', 585, 238, 30, 104, 'warm', 0, 10)
+          k.e('bunny_earL', 415, 140, 62, 152, 'main'),
+          k.e('bunny_earR', 585, 140, 62, 152, 'main'),
+          k.e('bunny_inL', 415, 190, 30, 104, 'warm', 0, 10),
+          k.e('bunny_inR', 585, 190, 30, 104, 'warm', 0, 10)
         ]
       },
       {

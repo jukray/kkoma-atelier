@@ -133,7 +133,7 @@ export async function createSeedData(): Promise<SeedData> {
   };
 
   const meta: MetaState = {
-    profile: { name: '하은', age: 5, avatar: '🐰' },
+    profile: { name: '유나', age: 5, avatar: '🐰' },
     settings: { sound: true, narration: true, voiceRate: 0.9, limitMinutes: 30 },
     activePetId: petMongleul.id,
     inventory: [...DEFAULT_UNLOCKED, 'artist-beret', 'coral-crown', 'shell-necklace'],
