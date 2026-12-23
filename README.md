@@ -31,3 +31,4 @@ GitHub Pages에 자동 배포됩니다. 기본 브랜치가 `main`이고, 저장
 설계 문서는 `docs/ARCHITECTURE.md`를 참고하세요.
 # kkoma-atelier
 # kkoma-atelier
+# kkoma-atelier
