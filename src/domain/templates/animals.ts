@@ -1,4 +1,4 @@
-import type { DrawTemplate } from '../../types';
+import type { DrawTemplate, TemplateShape } from '../../types';
 import { CATEGORY_THEMES } from './themes';
 import { makeKit } from './helpers';
 
@@ -7,6 +7,15 @@ const themes = CATEGORY_THEMES.animals;
 // ─── 고양이 ────────────────────────────────────────────────────────────────────
 function cat(): DrawTemplate {
   const k = makeKit();
+  /** 레이어는 '그리기 순서'만 정한다. 색칠 영역(region)과는 별개다. */
+  const on = (layer: string) => <T extends TemplateShape>(shape: T): T => ({ ...shape, layer });
+  const ears = on('ears');
+  const head = on('head');
+  const face = on('face');
+  const body = on('body');
+  // 귀 안쪽은 바깥쪽과 독립된 색칠 영역이다. 바깥 영역은 안쪽을 구멍으로 비워 둔다.
+  const catInL = 'M 365 262 L 351 186 Q 386 197 411 245 Z';
+  const catInR = 'M 635 262 L 649 186 Q 614 197 589 245 Z';
   return {
     id: 'cat',
     name: '고양이',
@@ -17,56 +26,62 @@ function cat(): DrawTemplate {
     bg: 'from-coral-pale to-butter-pale',
     accent: '#FF8B73',
     themes,
+    layers: [
+      { id: 'body', name: '몸', z: 0 },
+      { id: 'ears', name: '귀', z: 10 },
+      { id: 'head', name: '머리', z: 20 },
+      { id: 'face', name: '얼굴', z: 30 }
+    ],
     steps: [
       {
         title: '양쪽 귀를 그려요',
         hint: '뾰족한 귀를 두 개 만들어요.',
         shapes: [
-          k.R('cat_earL', 'M 350 285 L 325 135 Q 402 152 447 238 Z', 'main'),
-          k.R('cat_earR', 'M 650 285 L 675 135 Q 598 152 553 238 Z', 'main'),
-          k.R('cat_inL', 'M 365 262 L 351 186 Q 386 197 411 245 Z', 'warm', 10),
-          k.R('cat_inR', 'M 635 262 L 649 186 Q 614 197 589 245 Z', 'warm', 10)
+          { ...ears(k.R('cat_earL', 'M 350 285 L 325 135 Q 402 152 447 238 Z', 'main')), holes: [catInL] },
+          { ...ears(k.R('cat_earR', 'M 650 285 L 675 135 Q 598 152 553 238 Z', 'main')), holes: [catInR] },
+          ears(k.R('cat_inL', catInL, 'warm', 10)),
+          ears(k.R('cat_inR', catInR, 'warm', 10))
         ]
       },
       {
         title: '동그란 얼굴을 그려요',
         hint: '귀 아래에 크게 동그라미를 그려요.',
-        shapes: [k.c('cat_head', 500, 390, 190, 'main')]
+        shapes: [head(k.c('cat_head', 500, 390, 190, 'main'))]
       },
       {
         title: '눈과 코를 그려요',
         hint: '반짝이는 눈과 분홍 코를 그려요.',
         shapes: [
-          k.e('cat_eyeL', 430, 382, 26, 33, 'deep', 0, 8),
-          k.e('cat_eyeR', 570, 382, 26, 33, 'deep', 0, 8),
-          k.e('cat_cheekL', 375, 452, 36, 21, 'warm', 0, 8),
-          k.e('cat_cheekR', 625, 452, 36, 21, 'warm', 0, 8),
-          k.R('cat_nose', 'M 480 438 Q 500 427 520 438 Q 512 459 500 461 Q 488 459 480 438 Z', 'accent', 10)
+          face(k.e('cat_eyeL', 430, 382, 26, 33, 'deep', 0, 8)),
+          face(k.e('cat_eyeR', 570, 382, 26, 33, 'deep', 0, 8)),
+          face(k.e('cat_cheekL', 375, 452, 36, 21, 'warm', 0, 8)),
+          face(k.e('cat_cheekR', 625, 452, 36, 21, 'warm', 0, 8)),
+          face(k.R('cat_nose', 'M 480 438 Q 500 427 520 438 Q 512 459 500 461 Q 488 459 480 438 Z', 'accent', 10))
         ]
       },
       {
         title: '입과 수염을 그려요',
         hint: '웃는 입과 긴 수염을 그려요.',
         shapes: [
-          k.L('cat_mouthL', 'M 500 461 Q 500 483 478 487 Q 462 485 456 473', 12),
-          k.L('cat_mouthR', 'M 500 461 Q 500 483 522 487 Q 538 485 544 473', 12),
-          k.L('cat_whiskerL1', 'M 346 428 L 246 408', 11),
-          k.L('cat_whiskerL2', 'M 346 452 L 240 456', 11),
-          k.L('cat_whiskerL3', 'M 350 474 L 255 502', 11),
-          k.L('cat_whiskerR1', 'M 654 428 L 754 408', 11),
-          k.L('cat_whiskerR2', 'M 654 452 L 760 456', 11),
-          k.L('cat_whiskerR3', 'M 650 474 L 745 502', 11)
+          face(k.L('cat_mouthL', 'M 500 461 Q 500 483 478 487 Q 462 485 456 473', 12)),
+          face(k.L('cat_mouthR', 'M 500 461 Q 500 483 522 487 Q 538 485 544 473', 12)),
+          face(k.L('cat_whiskerL1', 'M 346 428 L 246 408', 11)),
+          face(k.L('cat_whiskerL2', 'M 346 452 L 240 456', 11)),
+          face(k.L('cat_whiskerL3', 'M 350 474 L 255 502', 11)),
+          face(k.L('cat_whiskerR1', 'M 654 428 L 754 408', 11)),
+          face(k.L('cat_whiskerR2', 'M 654 452 L 760 456', 11)),
+          face(k.L('cat_whiskerR3', 'M 650 474 L 745 502', 11))
         ]
       },
       {
         title: '몸과 꼬리를 그려요',
         hint: '통통한 몸과 살랑이는 꼬리를 그려요.',
         shapes: [
-          k.R('cat_tail', 'M 635 740 C 760 790 850 710 808 630 C 876 684 886 808 790 862 C 716 900 636 860 635 740 Z', 'second'),
-          k.e('cat_body', 500, 735, 165, 155, 'main'),
-          k.e('cat_belly', 500, 772, 98, 92, 'light', 0, 10),
-          k.e('cat_pawL', 440, 862, 54, 32, 'main'),
-          k.e('cat_pawR', 560, 862, 54, 32, 'main')
+          body(k.R('cat_tail', 'M 635 740 C 760 790 850 710 808 630 C 876 684 886 808 790 862 C 716 900 636 860 635 740 Z', 'second')),
+          body(k.e('cat_body', 500, 735, 165, 155, 'main')),
+          body(k.e('cat_belly', 500, 772, 98, 92, 'light', 0, 10)),
+          body(k.e('cat_pawL', 440, 862, 54, 32, 'main')),
+          body(k.e('cat_pawR', 560, 862, 54, 32, 'main'))
         ]
       }
     ]

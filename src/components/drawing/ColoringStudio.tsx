@@ -19,7 +19,7 @@ import { templateRegions } from '../../domain/templates';
 import {
   collectColorsUsed,
   composeTemplateCanvas,
-  getPath,
+  getRegionPath,
   getSilhouette,
   renderStroke,
   EXPORT_SIZE
@@ -196,7 +196,9 @@ export function ColoringStudio({
     if (!ctx) return undefined;
     for (let i = regions.length - 1; i >= 0; i--) {
       const region = regions[i];
-      if (ctx.isPointInPath(getPath(region.d), x, y)) return region;
+      const path = getRegionPath(region);
+      const hit = region.holes?.length ? ctx.isPointInPath(path, x, y, 'evenodd') : ctx.isPointInPath(path, x, y);
+      if (hit) return region;
     }
     return undefined;
   };

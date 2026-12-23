@@ -3,7 +3,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Eye, Pause, Play, Repeat, RotateCcw } from 'lucide-react';
 import type { Stroke } from '../types';
-import { getTemplate } from '../domain/templates';
+import { getTemplate, shapeLayerZ } from '../domain/templates';
 import { INK_COLOR, LINE_WIDTH, renderStroke } from '../lib/artRenderer';
 import { getTemplatePreview } from '../lib/previews';
 import { clamp, uid } from '../lib/utils';
@@ -124,6 +124,17 @@ export function FollowDrawingPage() {
     () => (template ? template.steps.slice(0, stepIndex).flatMap((s) => s.shapes) : []),
     [template, stepIndex]
   );
+  // 레이어(그리기 순서)대로 정렬한다. 지금 단계의 도형은 애니메이션 대상으로 표시해 둔다.
+  const guideEntries = useMemo(() => {
+    const entries = [
+      ...previousShapes.map((shape) => ({ shape, current: false, i: 0 })),
+      ...currentStepShapes.map((shape, i) => ({ shape, current: true, i }))
+    ];
+    if (!template?.layers?.length) return entries;
+    return entries
+      .map((entry, index) => ({ ...entry, index, z: shapeLayerZ(template, entry.shape) }))
+      .sort((a, b) => a.z - b.z || a.index - b.index);
+  }, [previousShapes, currentStepShapes, template]);
 
   if (!template) {
     return (
@@ -199,22 +210,10 @@ export function FollowDrawingPage() {
               aria-hidden
             >
               <g opacity={guideOpacity}>
-                {/* 이전 단계: 불투명하게 겹쳐 그려서 뒤에 있는 선이 앞 도형에 가려지도록 한다 */}
-                {previousShapes.map((shape) => (
-                  <path
-                    key={shape.id}
-                    d={shape.d}
-                    fill={shape.region ? PAPER_COLOR : 'none'}
-                    stroke="rgba(142,123,116,0.5)"
-                    strokeWidth={Math.max(6, (shape.width ?? LINE_WIDTH) * 0.7)}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                ))}
-                <g key={`${stepIndex}-${replayKey}`}>
-                  {currentStepShapes.map((shape, i) => (
+                {guideEntries.map(({ shape, current, i }) =>
+                  current ? (
                     <path
-                      key={shape.id}
+                      key={`c-${stepIndex}-${replayKey}-${shape.id}`}
                       d={shape.d}
                       pathLength={1}
                       fill={shape.region ? STEP_FILL : 'none'}
@@ -229,8 +228,18 @@ export function FollowDrawingPage() {
                         animationPlayState: playing ? 'running' : 'paused'
                       }}
                     />
-                  ))}
-                </g>
+                  ) : (
+                    <path
+                      key={`p-${shape.id}`}
+                      d={shape.d}
+                      fill={shape.region ? PAPER_COLOR : 'none'}
+                      stroke="rgba(142,123,116,0.5)"
+                      strokeWidth={Math.max(6, (shape.width ?? LINE_WIDTH) * 0.7)}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  )
+                )}
               </g>
             </svg>
 

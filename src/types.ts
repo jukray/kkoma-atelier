@@ -48,11 +48,23 @@ export interface TemplateShape {
   id: string;
   /** SVG path data (1000 × 1000 좌표계) */
   d: string;
+  /** 이 도형이 속한 레이어 id (DrawTemplate.layers 기준). 레이어는 그리기 순서만 정한다. */
+  layer?: string;
   /** 닫힌 색칠 영역이면 true. 외곽선은 자동으로 그려진다. */
   region?: boolean;
+  /** region의 구멍 경로들. 안쪽 영역을 별도 영역으로 칠할 수 있도록 비워 둔다. */
+  holes?: string[];
   themeKey?: ThemeKey;
   /** 선 굵기(기본 14) */
   width?: number;
+}
+
+/** 그리기 레이어: 색칠 영역과 무관하게 앞뒤(그리는 순서)만 정한다. */
+export interface TemplateLayer {
+  id: string;
+  name: string;
+  /** 클수록 앞(위)에 그려진다. */
+  z: number;
 }
 
 export interface TemplateStep {
@@ -81,6 +93,8 @@ export interface DrawTemplate {
   /** 포인트 색 */
   accent: string;
   steps: TemplateStep[];
+  /** 그리기 레이어(뒤→앞). 없으면 단계 순서를 그대로 쓴다. */
+  layers?: TemplateLayer[];
   themes: PaletteTheme[];
 }
 

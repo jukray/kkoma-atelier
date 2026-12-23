@@ -1,5 +1,5 @@
 import type { DrawTemplate, Point, Stroke, TemplateShape, ThemeId } from '../types';
-import { allShapes, templateRegions } from '../domain/templates';
+import { allShapes, orderedShapes, templateRegions } from '../domain/templates';
 
 export const ART_SIZE = 1000;
 export const EXPORT_SIZE = 1400;
@@ -8,6 +8,7 @@ export const LINE_WIDTH = 14;
 
 const pathCache = new Map<string, Path2D>();
 const silhouetteCache = new Map<string, Path2D>();
+const regionPathCache = new Map<string, Path2D>();
 
 export function getPath(d: string): Path2D {
   let p = pathCache.get(d);
@@ -16,6 +17,27 @@ export function getPath(d: string): Path2D {
     pathCache.set(d, p);
   }
   return p;
+}
+
+/** 색칠 영역의 실제 경로. 구멍(holes)이 있으면 안쪽이 비워진 복합 경로를 돌려준다. */
+export function getRegionPath(shape: TemplateShape): Path2D {
+  if (!shape.holes?.length) return getPath(shape.d);
+  const key = `${shape.d}|${shape.holes.join('|')}`;
+  let p = regionPathCache.get(key);
+  if (!p) {
+    p = new Path2D(shape.d);
+    for (const hole of shape.holes) p.addPath(getPath(hole));
+    regionPathCache.set(key, p);
+  }
+  return p;
+}
+
+/** 영역을 칠한다. 구멍이 있는 영역은 evenodd 규칙으로 안쪽을 남긴다. */
+function fillRegionShape(ctx: CanvasRenderingContext2D, shape: TemplateShape, color: string): void {
+  ctx.fillStyle = color;
+  const path = getRegionPath(shape);
+  if (shape.holes?.length) ctx.fill(path, 'evenodd');
+  else ctx.fill(path);
 }
 
 /** 색칠 영역 전체를 합친 실루엣 Path2D (영역 보호 클리핑용) */
@@ -247,6 +269,19 @@ function drawOutline(ctx: CanvasRenderingContext2D, shapes: TemplateShape[]): vo
   ctx.restore();
 }
 
+/** 도형 하나의 외곽선만 그린다 (레이어 순서 합성용). */
+function drawShapeOutline(ctx: CanvasRenderingContext2D, shape: TemplateShape): void {
+  const w = shape.width ?? LINE_WIDTH;
+  if (w <= 0) return;
+  ctx.save();
+  ctx.strokeStyle = INK_COLOR;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = w;
+  ctx.stroke(getPath(shape.d));
+  ctx.restore();
+}
+
 function drawChildStrokes(
   ctx: CanvasRenderingContext2D,
   template: DrawTemplate,
@@ -302,19 +337,25 @@ export function composeTemplateCanvas(
     ctx.fillRect(0, 0, ART_SIZE, ART_SIZE);
   }
 
-  // 1. 영역 채움
-  for (const region of templateRegions(template)) {
-    const color = art.fills[region.id];
-    if (!color) continue;
-    ctx.fillStyle = color;
-    ctx.fill(getPath(region.d));
+  // 1~3. 영역 채움 → 반짝이 → 외곽선.
+  // 레이어가 정의된 템플릿은 레이어 순서대로 채움과 외곽선을 함께 그려
+  // 앞 레이어가 뒤 레이어의 선을 자연스럽게 가리도록 한다.
+  if (template.layers?.length) {
+    for (const shape of orderedShapes(template)) {
+      const color = shape.region ? art.fills[shape.id] : undefined;
+      if (color) fillRegionShape(ctx, shape, color);
+      drawShapeOutline(ctx, shape);
+    }
+    if (art.sparkle) drawSparkles(ctx, template, art.themeId ?? '');
+  } else {
+    for (const region of templateRegions(template)) {
+      const color = art.fills[region.id];
+      if (!color) continue;
+      fillRegionShape(ctx, region, color);
+    }
+    if (art.sparkle) drawSparkles(ctx, template, art.themeId ?? '');
+    drawOutline(ctx, allShapes(template));
   }
-
-  // 2. 반짝이는 테마 장식
-  if (art.sparkle) drawSparkles(ctx, template, art.themeId ?? '');
-
-  // 3. 외곽선
-  drawOutline(ctx, allShapes(template));
 
   // 4. 아이가 직접 그린 스트로크
   drawChildStrokes(ctx, template, art.strokes, size);

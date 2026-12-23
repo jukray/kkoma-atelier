@@ -52,9 +52,29 @@ export function allShapes(template: DrawTemplate): TemplateShape[] {
   return template.steps.flatMap((s) => s.shapes);
 }
 
-/** 색칠 가능한 닫힌 영역 목록 */
+/** 도형의 레이어 z값. 레이어가 없으면 0. */
+export function shapeLayerZ(template: DrawTemplate, shape: TemplateShape): number {
+  if (!shape.layer) return 0;
+  return template.layers?.find((l) => l.id === shape.layer)?.z ?? 0;
+}
+
+/**
+ * 레이어 순서(뒤→앞)로 정렬한 전체 도형.
+ * 레이어는 '그리기 순서'만 정하고, 색칠 영역(region)과는 별개다.
+ * 같은 레이어 안에서는 템플릿에 적힌 순서를 지킨다.
+ */
+export function orderedShapes(template: DrawTemplate): TemplateShape[] {
+  const shapes = allShapes(template);
+  if (!template.layers?.length) return shapes;
+  return shapes
+    .map((shape, index) => ({ shape, index, z: shapeLayerZ(template, shape) }))
+    .sort((a, b) => a.z - b.z || a.index - b.index)
+    .map((entry) => entry.shape);
+}
+
+/** 색칠 가능한 닫힌 영역 목록 (뒤→앞 순서) */
 export function templateRegions(template: DrawTemplate): TemplateShape[] {
-  return allShapes(template).filter((s) => s.region);
+  return orderedShapes(template).filter((s) => s.region);
 }
 
 /** 테마 ID로 영역별 색상 맵 생성 */
