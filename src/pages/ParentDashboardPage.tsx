@@ -382,16 +382,28 @@ export function ParentDashboardPage() {
             </section>
 
             <section className="grid grid-cols-3 gap-2.5">
-              {[
-                { emoji: '🖼️', label: '그림', value: drawings.length, tone: 'bg-coral-soft text-coral-deep' },
-                { emoji: '🐾', label: '펫', value: pets.length, tone: 'bg-mint-soft text-mint-deep' },
-                { emoji: '📖', label: '동화책', value: books.length, tone: 'bg-lilac-soft text-lilac-deep' }
-              ].map((s) => (
-                <div key={s.label} className="rounded-[1.5rem] border border-white bg-white/95 p-3 text-center shadow-soft">
+              {(
+                [
+                  { id: 'drawings', emoji: '🖼️', label: '그림', value: drawings.length, tone: 'bg-coral-soft text-coral-deep' },
+                  { id: 'pets', emoji: '🐾', label: '펫', value: pets.length, tone: 'bg-mint-soft text-mint-deep' },
+                  { id: 'books', emoji: '📖', label: '동화책', value: books.length, tone: 'bg-lilac-soft text-lilac-deep' }
+                ] as { id: ManageTab; emoji: string; label: string; value: number; tone: string }[]
+              ).map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  aria-label={`${s.label} 관리 열기`}
+                  onClick={() => {
+                    playSfx('tap');
+                    setManageTab(s.id);
+                    setTab('manage');
+                  }}
+                  className="rounded-[1.5rem] border border-white bg-white/95 p-3 text-center shadow-soft transition active:scale-95"
+                >
                   <span className={cn('mx-auto flex h-10 w-10 items-center justify-center rounded-full text-lg', s.tone)}>{s.emoji}</span>
                   <p className="mt-1.5 font-display text-2xl leading-none text-ink">{s.value}</p>
                   <p className="mt-1 text-[11px] text-muted">{s.label}</p>
-                </div>
+                </button>
               ))}
             </section>
 
@@ -430,6 +442,13 @@ export function ParentDashboardPage() {
                           }}
                         >
                           보기
+                        </button>
+                        <button
+                          className="btn-danger btn-sm shrink-0 px-2.5"
+                          aria-label={`${p.name} 펫 삭제`}
+                          onClick={() => requestDelete('pet', p.id, p.name)}
+                        >
+                          <Trash2 size={15} />
                         </button>
                       </div>
                     );
