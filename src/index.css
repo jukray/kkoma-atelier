@@ -806,6 +806,15 @@
   }
 }
 
+@keyframes guide-fill {
+  from {
+    fill-opacity: 0;
+  }
+  to {
+    fill-opacity: 1;
+  }
+}
+
 /* 홈/방 장면 컨테이너 쿼리 */
 .scene-root {
   container-type: inline-size;

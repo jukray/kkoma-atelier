@@ -12,6 +12,10 @@ import { useApp } from '../store/AppContext';
 import { EmptyState, PageHeader, ProgressBar } from '../components/ui';
 
 const CANVAS_SIZE = 1000;
+/** 종이 배경색과 같게 채워서 이전 단계 도형이 자연스럽게 겹쳐 보이도록 한다 */
+const PAPER_COLOR = '#FFFDF9';
+/** 지금 그릴 단계는 살짝 따뜻한 색으로 강조 */
+const STEP_FILL = '#FFF0DF';
 
 export function FollowDrawingPage() {
   const { id } = useParams();
@@ -195,12 +199,13 @@ export function FollowDrawingPage() {
               aria-hidden
             >
               <g opacity={guideOpacity}>
+                {/* 이전 단계: 불투명하게 겹쳐 그려서 뒤에 있는 선이 앞 도형에 가려지도록 한다 */}
                 {previousShapes.map((shape) => (
                   <path
                     key={shape.id}
                     d={shape.d}
-                    fill={shape.region ? 'rgba(255,255,255,0.55)' : 'none'}
-                    stroke="rgba(142,123,116,0.55)"
+                    fill={shape.region ? PAPER_COLOR : 'none'}
+                    stroke="rgba(142,123,116,0.5)"
                     strokeWidth={Math.max(6, (shape.width ?? LINE_WIDTH) * 0.7)}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -212,7 +217,7 @@ export function FollowDrawingPage() {
                       key={shape.id}
                       d={shape.d}
                       pathLength={1}
-                      fill={shape.region ? 'rgba(255,255,255,0.35)' : 'none'}
+                      fill={shape.region ? STEP_FILL : 'none'}
                       stroke={INK_COLOR}
                       strokeWidth={shape.width ?? LINE_WIDTH}
                       strokeLinecap="round"
@@ -220,7 +225,7 @@ export function FollowDrawingPage() {
                       style={{
                         strokeDasharray: 1,
                         strokeDashoffset: 1,
-                        animation: `guide-draw ${0.95 + (shape.region ? 0.25 : 0)}s ease-in-out ${0.15 + i * 0.62}s both`,
+                        animation: `guide-draw ${0.95 + (shape.region ? 0.25 : 0)}s ease-in-out ${0.15 + i * 0.62}s both, guide-fill ${0.95 + (shape.region ? 0.25 : 0)}s ease-in-out ${0.15 + i * 0.62}s both`,
                         animationPlayState: playing ? 'running' : 'paused'
                       }}
                     />

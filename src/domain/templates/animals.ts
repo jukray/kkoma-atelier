@@ -19,11 +19,6 @@ function cat(): DrawTemplate {
     themes,
     steps: [
       {
-        title: '동그란 얼굴을 그려요',
-        hint: '크게 동그라미를 그려요.',
-        shapes: [k.c('cat_head', 500, 390, 190, 'main')]
-      },
-      {
         title: '양쪽 귀를 그려요',
         hint: '뾰족한 귀를 두 개 만들어요.',
         shapes: [
@@ -32,6 +27,11 @@ function cat(): DrawTemplate {
           k.R('cat_inL', 'M 365 262 L 351 186 Q 386 197 411 245 Z', 'warm', 10),
           k.R('cat_inR', 'M 635 262 L 649 186 Q 614 197 589 245 Z', 'warm', 10)
         ]
+      },
+      {
+        title: '동그란 얼굴을 그려요',
+        hint: '귀 아래에 크게 동그라미를 그려요.',
+        shapes: [k.c('cat_head', 500, 390, 190, 'main')]
       },
       {
         title: '눈과 코를 그려요',
@@ -88,19 +88,19 @@ function bear(): DrawTemplate {
     themes,
     steps: [
       {
-        title: '동그란 얼굴을 그려요',
-        hint: '곰돌이의 큰 얼굴을 그려요.',
-        shapes: [k.c('bear_head', 500, 405, 200, 'main')]
+        title: '동그란 귀를 그려요',
+        hint: '양쪽에 동그란 귀를 먼저 붙여요.',
+        shapes: [
+          k.c('bear_earL', 345, 230, 78, 'main'),
+          k.c('bear_earR', 655, 230, 78, 'main'),
+          k.c('bear_inL', 345, 232, 44, 'warm', 10),
+          k.c('bear_inR', 655, 232, 44, 'warm', 10)
+        ]
       },
       {
-        title: '동그란 귀를 그려요',
-        hint: '양쪽에 동그란 귀를 붙여요.',
-        shapes: [
-          k.c('bear_earL', 345, 110, 78, 'main'),
-          k.c('bear_earR', 655, 110, 78, 'main'),
-          k.c('bear_inL', 345, 112, 44, 'warm', 10),
-          k.c('bear_inR', 655, 112, 44, 'warm', 10)
-        ]
+        title: '동그란 얼굴을 그려요',
+        hint: '귀 아래에 큰 얼굴을 그려요.',
+        shapes: [k.c('bear_head', 500, 405, 200, 'main')]
       },
       {
         title: '눈, 코, 입을 그려요',
@@ -150,10 +150,10 @@ function bunny(): DrawTemplate {
         title: '길쭉한 귀를 그려요',
         hint: '길쭉한 귀 두 개를 그려요.',
         shapes: [
-          k.e('bunny_earL', 415, 140, 62, 152, 'main'),
-          k.e('bunny_earR', 585, 140, 62, 152, 'main'),
-          k.e('bunny_inL', 415, 190, 30, 104, 'warm', 0, 10),
-          k.e('bunny_inR', 585, 190, 30, 104, 'warm', 0, 10)
+          k.e('bunny_earL', 415, 190, 62, 152, 'main'),
+          k.e('bunny_earR', 585, 190, 62, 152, 'main'),
+          k.e('bunny_inL', 415, 196, 30, 104, 'warm', 0, 10),
+          k.e('bunny_inR', 585, 196, 30, 104, 'warm', 0, 10)
         ]
       },
       {
