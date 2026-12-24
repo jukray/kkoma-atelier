@@ -98,6 +98,31 @@ export function StoryReaderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [book?.id]);
 
+  // PC/키보드에서도 쪽을 넘길 수 있게 한다. (모든 훅은 조건부 return보다 위에 있어야 한다)
+  useEffect(() => {
+    if (!book) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (phase !== 'reading' || finished || choosing) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'ArrowRight') {
+        if (safeIndex >= pages.length - 1) {
+          stopSpeech();
+          playSfx('success');
+          setFinished(true);
+        } else {
+          goPage(safeIndex + 1);
+        }
+      } else if (e.key === 'ArrowLeft') {
+        goPage(safeIndex - 1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // goPage는 렌더마다 새로 만들어지므로 관련 값들을 의존성으로 둔다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book, phase, finished, choosing, safeIndex, pages, autoRead, speak]);
+
   const handleBack = () => {
     playSfx('tap');
     stopSpeech();
@@ -224,28 +249,6 @@ export function StoryReaderPage() {
       setChoosing(false);
     }
   };
-
-  // PC/키보드에서도 쪽을 넘길 수 있게 한다.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (phase !== 'reading' || finished || choosing) return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-      if (e.key === 'ArrowRight') {
-        if (safeIndex >= pages.length - 1) {
-          stopSpeech();
-          playSfx('success');
-          setFinished(true);
-        } else {
-          goPage(safeIndex + 1);
-        }
-      } else if (e.key === 'ArrowLeft') {
-        goPage(safeIndex - 1);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
 
   const pageNumber = safeIndex + 1;
 

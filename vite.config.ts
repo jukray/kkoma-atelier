@@ -30,11 +30,22 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,woff,ico,webmanifest}'],
+        // 폰트는 unicode-range 서브셋이 많아 미리 캐시하면 첫 로드가 무거워진다.
+        // 실제로 쓰인 서브셋만 런타임에 캐시한다.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [
+          {
+            urlPattern: /\/assets\/.*\.(?:woff2?|ttf|otf)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'kkoma-atelier-fonts',
+              expiration: { maxEntries: 160, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] }
+            }
+          },
           {
             urlPattern: ({ url }) => url.origin === self.location.origin,
             handler: 'CacheFirst',

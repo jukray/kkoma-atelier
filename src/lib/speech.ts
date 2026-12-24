@@ -1,6 +1,8 @@
 // 읽어주기(TTS) 래퍼 — Safari/Chrome의 SpeechSynthesis를 사용한다.
 let currentUtterance: SpeechSynthesisUtterance | null = null;
-let cachedVoice: SpeechSynthesisVoice | null | undefined; // undefined = 아직 로드 안 됨
+// 재생 세대 토큰: stop/새 재생 이후 이전 발화의 onend/onerror 콜백을 무시한다.
+let speakToken = 0;
+let cachedVoice: SpeechSynthesisVoice | null = null;
 let voicesBound = false;
 
 export function isSpeechSupported(): boolean {
@@ -28,7 +30,8 @@ function initSpeechVoices() {
   try {
     cachedVoice = pickKoreanVoice();
     window.speechSynthesis.addEventListener('voiceschanged', () => {
-      cachedVoice = pickKoreanVoice();
+      const next = pickKoreanVoice();
+      if (next) cachedVoice = next;
     });
   } catch {
     // noop
@@ -37,13 +40,14 @@ function initSpeechVoices() {
 initSpeechVoices();
 
 export function stopSpeaking(): void {
+  speakToken += 1;
+  currentUtterance = null;
   if (!isSpeechSupported()) return;
   try {
     window.speechSynthesis.cancel();
   } catch {
     // noop
   }
-  currentUtterance = null;
 }
 
 export interface SpeakOptions {
@@ -61,32 +65,32 @@ export function speakText(text: string, opts: SpeakOptions = {}): boolean {
     return false;
   }
   try {
-    window.speechSynthesis.cancel();
+    // iOS Safari는 사용자 제스처 안에서 speak()를 호출해야 재생되므로 동기적으로 실행한다.
+    stopSpeaking();
+    const token = speakToken;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ko-KR';
     u.rate = opts.rate ?? 0.9;
     u.pitch = opts.pitch ?? 1.12;
-    // 이미 고른 한국어 목소리는 우선 사용하고, 없으면 현재 voices에서 찾는다.
-    const voice = cachedVoice !== undefined ? cachedVoice : pickKoreanVoice();
-    if (voice) u.voice = voice;
-    u.onstart = () => opts.onStart?.();
+    if (!cachedVoice) cachedVoice = pickKoreanVoice();
+    if (cachedVoice) u.voice = cachedVoice;
+    u.onstart = () => {
+      if (token === speakToken) opts.onStart?.();
+    };
     u.onend = () => {
+      if (token !== speakToken) return;
       if (currentUtterance === u) currentUtterance = null;
       opts.onEnd?.();
     };
     u.onerror = () => {
+      if (token !== speakToken) return;
       if (currentUtterance === u) currentUtterance = null;
       opts.onError?.();
     };
     currentUtterance = u;
-    // 일부 iOS Safari는 voices가 준비된 뒤에만 재생되므로 약간 지연한다.
-    window.setTimeout(() => {
-      try {
-        window.speechSynthesis.speak(u);
-      } catch {
-        opts.onError?.();
-      }
-    }, 40);
+    const synth = window.speechSynthesis;
+    if (synth.paused) synth.resume();
+    synth.speak(u);
     return true;
   } catch {
     opts.onError?.();

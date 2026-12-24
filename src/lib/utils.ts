@@ -44,8 +44,8 @@ export function josa(word: string, pair: [string, string]): string {
   let hasBatchim: boolean;
   if (code >= 0xac00 && code <= 0xd7a3) {
     const jong = (code - 0xac00) % 28;
-    // '로/으로'는 ㄹ 받침 뒤에서 '로' 대신 '으로'를 써요.
-    if (jong === 8) return `${trimmed}으로`;
+    // '로/으로'는 ㄹ 받침 뒤에서도 '로'를 써요. (예: 서울로, 물로)
+    if (jong === 8 && pair[0] === '로' && pair[1] === '으로') return `${trimmed}로`;
     hasBatchim = jong !== 0;
   } else if (/[0-9]/.test(last)) {
     hasBatchim = '1367'.includes(last);

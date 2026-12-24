@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Volume2, VolumeX, X } from 'lucide-react';
 import { useApp } from '../store/AppContext';
@@ -78,6 +78,58 @@ export function Modal({
   wide?: boolean;
   hideClose?: boolean;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!open) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const panel = panelRef.current;
+      if (!panel) return;
+      const focusables = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    const focusTimer = window.setTimeout(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      if (!panel.contains(document.activeElement)) {
+        const target = panel.querySelector<HTMLElement>('button:not([disabled]), [href], input:not([disabled])');
+        (target ?? panel).focus({ preventScroll: true });
+      }
+    }, 0);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      window.clearTimeout(focusTimer);
+      previouslyFocused?.focus?.({ preventScroll: true });
+    };
+  }, [open]);
+
   if (!open) return null;
   return (
     <div
@@ -87,6 +139,8 @@ export function Modal({
       onClick={onClose}
     >
       <div
+        ref={panelRef}
+        tabIndex={-1}
         className={cn(
           'relative max-h-[88dvh] w-full animate-slide-up overflow-y-auto rounded-[2rem] border border-white bg-paper p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-pop sm:animate-pop-in',
           wide ? 'sm:max-w-xl' : 'sm:max-w-md'
@@ -151,7 +205,7 @@ export function Confetti({ count = 36 }: { count?: number }) {
     [count]
   );
   return (
-    <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden" aria-hidden>
+    <div className="pointer-events-none fixed inset-0 z-[85] overflow-hidden" aria-hidden>
       {pieces.map((p) => (
         <span
           key={p.id}

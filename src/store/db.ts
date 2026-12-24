@@ -91,3 +91,29 @@ export async function dbClearAll(): Promise<void> {
   const stores: StoreName[] = ['drawings', 'pets', 'books', 'meta'];
   for (const s of stores) await dbClear(s);
 }
+
+/**
+ * 모든 스토어를 하나의 트랜잭션으로 교체한다.
+ * 중간에 실패하면 트랜잭션이 롤백되어 기존 데이터가 통째로 날아가지 않는다.
+ */
+export async function dbReplaceAllStores(data: {
+  drawings: unknown[];
+  pets: unknown[];
+  books: unknown[];
+  meta: unknown;
+}): Promise<void> {
+  const db = await openDb();
+  const tx = db.transaction(['drawings', 'pets', 'books', 'meta'], 'readwrite');
+  const putAll = (name: StoreName, values: unknown[]) => {
+    const os = tx.objectStore(name);
+    os.clear();
+    for (const v of values) os.put(v);
+  };
+  putAll('drawings', data.drawings);
+  putAll('pets', data.pets);
+  putAll('books', data.books);
+  const metaStore = tx.objectStore('meta');
+  metaStore.clear();
+  metaStore.put(data.meta, 'app');
+  await txDone(tx);
+}

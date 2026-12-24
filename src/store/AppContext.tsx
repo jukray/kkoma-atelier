@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { BookRecord, DrawingRecord, MetaState, PetRecord, Stroke, ThemeId } from '../types';
-import { dbGet, dbGetAll, dbPut, dbReplaceMany, dbClear, dbDelete } from './db';
+import { dbGet, dbGetAll, dbPut, dbReplaceAllStores, dbReplaceMany, dbDelete } from './db';
 import { createSeedData } from '../lib/seed';
 import { defaultAdventureProgress } from '../domain/adventures';
 import { setSoundEnabled } from '../lib/audio';
@@ -62,17 +62,111 @@ function sortByCreated<T extends { createdAt: string }>(items: T[]): T[] {
   return [...items].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 }
 
-function isBackupPayload(value: unknown): value is BackupPayload {
-  const v = value as Partial<BackupPayload> | null;
-  return Boolean(
-    v &&
-      v.app === 'kkoma-atelier' &&
-      Array.isArray(v.drawings) &&
-      Array.isArray(v.pets) &&
-      Array.isArray(v.books) &&
-      v.meta &&
-      typeof v.meta.profile?.name === 'string' &&
-      Array.isArray(v.meta.inventory)
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+function isBackupDrawing(value: unknown): value is DrawingRecord {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.id === 'string' &&
+    typeof value.title === 'string' &&
+    typeof value.origin === 'string' &&
+    isRecord(value.fills) &&
+    Array.isArray(value.strokes) &&
+    typeof value.rendered === 'string' &&
+    isStringArray(value.colorsUsed) &&
+    typeof value.createdAt === 'string'
+  );
+}
+
+function isBackupPet(value: unknown): value is PetRecord {
+  if (!isRecord(value)) return false;
+  const stats = value.stats;
+  if (!isRecord(stats)) return false;
+  return (
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.drawingId === 'string' &&
+    typeof value.image === 'string' &&
+    typeof value.createdAt === 'string' &&
+    isFiniteNumber(value.xp) &&
+    typeof value.stage === 'string' &&
+    isFiniteNumber(stats.fullness) &&
+    isFiniteNumber(stats.cleanliness) &&
+    isFiniteNumber(stats.happiness) &&
+    isFiniteNumber(stats.energy) &&
+    isRecord(value.equipped) &&
+    isFiniteNumber(value.careCount) &&
+    isStringArray(value.visitedWorlds)
+  );
+}
+
+function isBackupBook(value: unknown): value is BookRecord {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.id === 'string' &&
+    typeof value.title === 'string' &&
+    typeof value.petId === 'string' &&
+    typeof value.petName === 'string' &&
+    typeof value.worldId === 'string' &&
+    typeof value.themeId === 'string' &&
+    Array.isArray(value.pages) &&
+    Array.isArray(value.choices) &&
+    isRecord(value.selections) &&
+    typeof value.createdAt === 'string'
+  );
+}
+
+function isBackupMeta(value: unknown): value is MetaState {
+  if (!isRecord(value)) return false;
+  const profile = value.profile;
+  const settings = value.settings;
+  const room = value.room;
+  const adventure = value.adventure;
+  if (!isRecord(profile) || !isRecord(settings) || !isRecord(room) || !isRecord(adventure)) return false;
+  return (
+    typeof profile.name === 'string' &&
+    isFiniteNumber(profile.age) &&
+    typeof profile.avatar === 'string' &&
+    typeof settings.sound === 'boolean' &&
+    typeof settings.narration === 'boolean' &&
+    isFiniteNumber(settings.voiceRate) &&
+    isFiniteNumber(settings.limitMinutes) &&
+    (value.activePetId === null || typeof value.activePetId === 'string') &&
+    isStringArray(value.inventory) &&
+    typeof room.themeId === 'string' &&
+    typeof room.lighting === 'string' &&
+    Array.isArray(room.items) &&
+    typeof value.seeded === 'boolean' &&
+    typeof value.onboarded === 'boolean' &&
+    ['coral', 'space', 'playground'].every((world) => {
+      const p = adventure[world];
+      return isRecord(p) && Array.isArray(p.discoveries);
+    })
+  );
+}
+
+export function isBackupPayload(value: unknown): value is BackupPayload {
+  if (!isRecord(value)) return false;
+  return (
+    value.app === 'kkoma-atelier' &&
+    value.version === 1 &&
+    Array.isArray(value.drawings) &&
+    value.drawings.every(isBackupDrawing) &&
+    Array.isArray(value.pets) &&
+    value.pets.every(isBackupPet) &&
+    Array.isArray(value.books) &&
+    value.books.every(isBackupBook) &&
+    isBackupMeta(value.meta)
   );
 }
 
@@ -87,6 +181,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<DrawingDraft | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const metaRef = useRef<MetaState | null>(null);
+  const petsRef = useRef<PetRecord[]>([]);
+  petsRef.current = pets;
 
   useEffect(() => {
     let cancelled = false;
@@ -191,10 +287,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const prev = metaRef.current;
     if (prev && prev.activePetId === id) {
       // 남은 펫 중 가장 최근 펫을 대표로 지정
-      const remaining = pets.filter((p) => p.id !== id);
+      const remaining = petsRef.current.filter((p) => p.id !== id);
       commitMeta({ ...prev, activePetId: remaining[0]?.id ?? null });
     }
-  }, [commitMeta, pets]);
+  }, [commitMeta]);
 
   const saveBook = useCallback((book: BookRecord) => {
     setBooks((prev) => sortByCreated([book, ...prev.filter((b) => b.id !== book.id)]));
@@ -244,16 +340,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!isBackupPayload(payload)) {
       throw new Error('꼬마 아틀리에 백업 파일이 아니에요.');
     }
-    await dbClear('drawings');
-    await dbClear('pets');
-    await dbClear('books');
-    await dbClear('meta');
-    await Promise.all([
-      dbReplaceMany('drawings', payload.drawings),
-      dbReplaceMany('pets', payload.pets),
-      dbReplaceMany('books', payload.books),
-      dbPut('meta', payload.meta, 'app')
-    ]);
+    await dbReplaceAllStores({
+      drawings: payload.drawings,
+      pets: payload.pets,
+      books: payload.books,
+      meta: payload.meta
+    });
     metaRef.current = payload.meta;
     setMeta(payload.meta);
     setDrawings(sortByCreated(payload.drawings));

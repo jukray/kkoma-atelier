@@ -73,16 +73,20 @@ export function ColoringStudio({
   backTo?: string;
 }) {
   const { toast } = useApp();
-  const [history, setHistory] = useState<Snapshot[]>(() => [
-    {
-      fills: { ...initialFills },
-      strokes: [...initialStrokes],
-      themeId: initialThemeId,
-      sparkle: Boolean(initialSparkle)
-    }
-  ]);
-  const [hIndex, setHIndex] = useState(0);
-  const current = history[hIndex];
+  const [hist, setHist] = useState<{ list: Snapshot[]; index: number }>(() => ({
+    list: [
+      {
+        fills: { ...initialFills },
+        strokes: [...initialStrokes],
+        themeId: initialThemeId,
+        sparkle: Boolean(initialSparkle)
+      }
+    ],
+    index: 0
+  }));
+  const history = hist.list;
+  const hIndex = hist.index;
+  const current = history[hIndex] ?? history[0];
 
   const [tool, setTool] = useState<ToolId>('marker');
   const [color, setColor] = useState('#FF8B73');
@@ -131,27 +135,22 @@ export function ColoringStudio({
     ctx.drawImage(base, 0, 0);
   }, [template, current]);
 
-  const commit = useCallback(
-    (next: Snapshot) => {
-      setHistory((prev) => {
-        const sliced = prev.slice(0, hIndex + 1);
-        const arr = [...sliced, next].slice(-40);
-        setHIndex(arr.length - 1);
-        return arr;
-      });
-    },
-    [hIndex]
-  );
+  const commit = useCallback((next: Snapshot) => {
+    setHist((prev) => {
+      const arr = [...prev.list.slice(0, prev.index + 1), next].slice(-40);
+      return { list: arr, index: arr.length - 1 };
+    });
+  }, []);
 
   const undo = () => {
     if (hIndex === 0) return;
     playSfx('tap');
-    setHIndex((i) => Math.max(0, i - 1));
+    setHist((prev) => ({ ...prev, index: Math.max(0, prev.index - 1) }));
   };
   const redo = () => {
     if (hIndex >= history.length - 1) return;
     playSfx('tap');
-    setHIndex((i) => Math.min(history.length - 1, i + 1));
+    setHist((prev) => ({ ...prev, index: Math.min(prev.list.length - 1, prev.index + 1) }));
   };
 
   const chooseTool = (next: ToolId) => {
@@ -178,7 +177,13 @@ export function ColoringStudio({
     ctx.save();
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     if (stroke.kind === 'color') ctx.clip(silhouette);
-    renderStroke(ctx, stroke);
+    if (stroke.tool === 'eraser') {
+      // 지우개는 실제로 지우기 전에 미리보기로 지워질 자리를 비춰 준다.
+      renderStroke(ctx, { ...stroke, tool: 'marker', color: '#FFFFFF', opacity: 0.55 });
+      renderStroke(ctx, { ...stroke, tool: 'pencil', color: '#8A7566', opacity: 0.35 });
+    } else {
+      renderStroke(ctx, stroke);
+    }
     ctx.restore();
   };
 
@@ -311,16 +316,20 @@ export function ColoringStudio({
     toast(`${s.name} 색을 입혔어요! 마음껏 바꿔도 좋아요`, s.emoji);
   };
 
+  const aiReqRef = useRef(0);
   const openAi = async () => {
+    const reqId = ++aiReqRef.current;
     setAiOpen(true);
     setAiLoading(true);
     try {
       const list = await coloringProvider.suggest(template);
+      if (reqId !== aiReqRef.current) return;
       setSuggestions(list);
     } catch {
+      if (reqId !== aiReqRef.current) return;
       setSuggestions([]);
     } finally {
-      setAiLoading(false);
+      if (reqId === aiReqRef.current) setAiLoading(false);
     }
   };
 
@@ -332,7 +341,6 @@ export function ColoringStudio({
   const doSave = async () => {
     if (saving) return;
     setSaving(true);
-    playSfx('success');
     try {
       const rendered = composeTemplateCanvas(
         template,
@@ -347,6 +355,9 @@ export function ColoringStudio({
         rendered,
         colorsUsed: collectColorsUsed(current.fills, current.strokes)
       });
+      playSfx('success');
+    } catch {
+      toast('그림을 저장하지 못했어요. 다시 한 번 눌러 주세요.', '😢');
     } finally {
       setSaving(false);
     }

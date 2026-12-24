@@ -76,11 +76,11 @@ export function FreeDrawingPage({ existing }: { existing?: DrawingRecord }) {
       ctx.clearRect(0, 0, RES, RES);
       ctx.drawImage(img, 0, 0, RES, RES);
     } catch {
-      // ignore
+      toast('되돌릴 그림을 불러오지 못했어요.', '😢');
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [toast]);
 
   // 초기 캔버스 준비
   useEffect(() => {
@@ -264,7 +264,6 @@ export function FreeDrawingPage({ existing }: { existing?: DrawingRecord }) {
       return;
     }
     setSaving(true);
-    playSfx('success');
     try {
       const now = new Date().toISOString();
       const rendered = composeFreeDrawingExport(canvas, 1400);
@@ -272,7 +271,7 @@ export function FreeDrawingPage({ existing }: { existing?: DrawingRecord }) {
       const record: DrawingRecord = {
         id,
         title: existing?.title ?? '자유 그림',
-        origin: existing?.origin === 'follow' || existing?.origin === 'template' ? 'free' : existing?.origin ?? 'free',
+        origin: existing?.origin ?? 'free',
         templateId: existing?.templateId,
         themeId: existing?.themeId,
         fills: existing?.fills ?? {},
@@ -286,7 +285,10 @@ export function FreeDrawingPage({ existing }: { existing?: DrawingRecord }) {
         updatedAt: now
       };
       saveDrawing(record);
+      playSfx('success');
       navigate(`/draw/complete/${id}`, { replace: true });
+    } catch {
+      toast('그림을 저장하지 못했어요. 다시 한 번 눌러 주세요.', '😢');
     } finally {
       setSaving(false);
     }

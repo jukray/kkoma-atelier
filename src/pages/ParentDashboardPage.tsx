@@ -22,7 +22,7 @@ import {
   Volume2
 } from 'lucide-react';
 import type { DrawingOrigin } from '../types';
-import type { BackupPayload } from '../store/AppContext';
+import { isBackupPayload, type BackupPayload } from '../store/AppContext';
 import { dbClear } from '../store/db';
 import { getTemplate } from '../domain/templates';
 import { storyCoverEmoji, storyWorldName } from '../services/ai/storyLocal';
@@ -72,21 +72,10 @@ function readUsageSeconds(): number {
 }
 
 function summarizeBackup(value: unknown): { payload: BackupPayload; summary: string } | null {
-  const v = value as Partial<BackupPayload> | null;
-  if (
-    !v ||
-    v.app !== 'kkoma-atelier' ||
-    !Array.isArray(v.drawings) ||
-    !Array.isArray(v.pets) ||
-    !Array.isArray(v.books) ||
-    !v.meta ||
-    typeof v.meta.profile?.name !== 'string'
-  ) {
-    return null;
-  }
+  if (!isBackupPayload(value)) return null;
   return {
-    payload: v as BackupPayload,
-    summary: `그림 ${v.drawings.length}개 · 펫 ${v.pets.length}마리 · 동화 ${v.books.length}권`
+    payload: value,
+    summary: `그림 ${value.drawings.length}개 · 펫 ${value.pets.length}마리 · 동화 ${value.books.length}권`
   };
 }
 
